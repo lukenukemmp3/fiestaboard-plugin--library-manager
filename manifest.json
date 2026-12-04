@@ -1,8 +1,8 @@
 {
   "id": "library_manager",
   "name": "Library Manager",
-  "version": "0.2.0",
-  "description": "Shared text lists (quotes, facts, sayings …) as a random source for pages, scripts and other plugins.",
+  "version": "0.3.0",
+  "description": "Shared lists (quotes, facts, sayings …) and mappings (long name → short name) for pages, scripts and other plugins. Lists and mappings can import remote TXT files.",
   "author": "lukenukem.mp3",
   "icon": "library",
   "category": "utility",
@@ -14,7 +14,7 @@
       "lists": {
         "type": "array",
         "title": "Lists",
-        "description": "One entry per line. \\n inside an entry forces a paragraph break.",
+        "description": "One entry per line. \\n inside an entry forces a paragraph break. A line that is only a link (https://…) imports a TXT file with one entry per line.",
         "items": {
           "type": "object",
           "properties": {
@@ -36,6 +36,39 @@
         },
         "default": []
       },
+      "mappings": {
+        "type": "array",
+        "title": "Mappings",
+        "description": "One 'key = value' per line, e.g. 'Borussia Dortmund = BVB'. Keys match case-insensitively. A line that is only a link (https://…) imports a TXT file in the same format; local lines win over imported ones.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "title": "ID",
+              "description": "Lowercase letters, digits, - and _ (e.g. bundesliga). Used as [map:<id>|key] in Preset Manager."
+            },
+            "name": {
+              "type": "string",
+              "title": "Name"
+            },
+            "entries": {
+              "type": "string",
+              "title": "Entries",
+              "ui:widget": "textarea"
+            }
+          }
+        },
+        "default": []
+      },
+      "source_refresh_hours": {
+        "type": "integer",
+        "title": "Refresh linked files every … hours",
+        "description": "Linked TXT files are also loaded right after saving. If a file cannot be loaded, the last good copy is kept.",
+        "default": 24,
+        "minimum": 1,
+        "maximum": 720
+      },
       "reroll_each_fetch": {
         "type": "boolean",
         "title": "New random entry on every request",
@@ -49,6 +82,13 @@
         "default": 300,
         "minimum": 60,
         "maximum": 86400
+      },
+      "language": {
+        "type": "string",
+        "title": "Language of messages",
+        "enum": ["en", "de"],
+        "enumNames": ["English", "Deutsch"],
+        "default": "en"
       }
     }
   },
