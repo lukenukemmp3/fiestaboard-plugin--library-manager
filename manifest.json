@@ -1,0 +1,74 @@
+{
+  "id": "library_manager",
+  "name": "Library Manager",
+  "version": "0.2.0",
+  "description": "Shared text lists (quotes, facts, sayings …) as a random source for pages, scripts and other plugins.",
+  "author": "lukenukem.mp3",
+  "icon": "library",
+  "category": "utility",
+  "repository": "https://github.com/lukenukemmp3/fiestaboard-plugin--library-manager",
+  "documentation": "README.md",
+  "settings_schema": {
+    "type": "object",
+    "properties": {
+      "lists": {
+        "type": "array",
+        "title": "Lists",
+        "description": "One entry per line. \\n inside an entry forces a paragraph break.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "title": "ID",
+              "description": "Lowercase letters, digits, - and _ (e.g. quotes). Becomes the variable {{library_manager.<id>}}."
+            },
+            "name": {
+              "type": "string",
+              "title": "Name"
+            },
+            "entries": {
+              "type": "string",
+              "title": "Entries",
+              "ui:widget": "textarea"
+            }
+          }
+        },
+        "default": []
+      },
+      "reroll_each_fetch": {
+        "type": "boolean",
+        "title": "New random entry on every request",
+        "description": "Off: the random entry stays the same for the refresh interval (useful when a scheduled page uses the variables).",
+        "default": true
+      },
+      "refresh_seconds": {
+        "type": "integer",
+        "title": "Refresh interval (seconds)",
+        "description": "Only used when 'New random entry on every request' is off.",
+        "default": 300,
+        "minimum": 60,
+        "maximum": 86400
+      }
+    }
+  },
+  "variables": {
+    "simple": {
+      "random": {
+        "description": "Random entry from all lists",
+        "type": "string",
+        "example": "Facts are stubborn things."
+      },
+      "random_list": {
+        "description": "ID of the list the random entry came from",
+        "type": "string",
+        "example": "quotes"
+      },
+      "count": {
+        "description": "Number of entries across all lists",
+        "type": "number",
+        "example": 512
+      }
+    }
+  }
+}
