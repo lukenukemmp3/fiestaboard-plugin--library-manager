@@ -31,7 +31,7 @@ Groß-/Kleinschreibung und überflüssige Leerzeichen im Schlüssel spielen kein
 
 ## Pixelart
 
-Eine Pixelart pro Zeile im Feld **Pixel art**:
+Pixelart liegt in **Sammlungen**, eine pro Gerät. Jede Sammlung hat ein **Gerät** (Auswahl aus den Geräten deiner installierten Ausgabe-Plugins; derzeit Vestaboard Flagship und Vestaboard Note), einen optionalen **Namen** (sonst der Gerätename) und **Einträge**, eine Pixelart pro Zeile:
 
 ```
 ID;Name;Kategorien;[[Codes…]]
@@ -39,13 +39,15 @@ ID;Name;Kategorien;[[Codes…]]
 
 - **ID**: Kleinbuchstaben, Ziffern, `-` und `_`
 - **Kategorien**: kommagetrennt, z. B. `heart,love`
-- **Codes**: Vestaboard-Character-Codes als JSON-Array – 6 × 22 für das Flagship, 3 × 15 für das Note. Die Größe bestimmt das Gerät.
+- **Codes**: Vestaboard-Character-Codes als JSON-Array in der Größe des Geräts der Sammlung – 6 × 22 für das Flagship, 3 × 15 für das Note.
 
 ```
 ballons;Ballons;misc;[[0,0,0,0,63,63,63,63,0,…],[…],[…],[…],[…],[…]]
 ```
 
 Den aktuellen Inhalt des Boards liefert `GET /v1/boards/<board>` unter `characters`. Der Preset Manager zeigt Pixelart per `{"art": "<id>"}` oder `{"art": "random", "category": "…"}` an.
+
+Dieselbe ID darf es in mehreren Sammlungen geben, z. B. `heart` für Flagship und Note. Der Preset Manager zeigt dann die Variante, die zum Board passt. Pro Sammlung darf eine ID nur einmal vorkommen.
 
 ## Verlinkte Dateien
 
@@ -85,7 +87,7 @@ Beim Speichern und wenn sich eine verlinkte Datei ändert, schreibt das Plugin:
 - `<data>/library_manager/lists.json` – `{"version": 1, "updated": "…", "lists": [{"id", "name", "entries": ["…"]}]}`
 - `<data>/library_manager/mappings.json` – `{"version": 1, "updated": "…", "mappings": [{"id", "name", "local", "entries": [["Schlüssel", "Wert"]]}]}`
 
-- `<data>/library_manager/pixelart.json` – `{"version": 1, "updated": "…", "pixelart": [{"id", "name", "categories": ["…"], "device", "codes": [[…]]}]}`
+- `<data>/library_manager/pixelart.json` – `{"version": 1, "updated": "…", "pixelart": [{"id", "name", "categories": ["…"], "device", "collection", "codes": [[…]]}]}`
 
 Die Einträge sind dort bereits nach Vorrang zusammengeführt.
 

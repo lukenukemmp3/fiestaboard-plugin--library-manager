@@ -1,7 +1,7 @@
 {
   "id": "library_manager",
   "name": "Library Manager",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Shared lists (quotes, facts, sayings …), mappings (long name → short name) and pixel art for pages, scripts and other plugins. All of them can import remote TXT files.",
   "author": "lukenukem.mp3",
   "icon": "library",
@@ -61,12 +61,37 @@
         },
         "default": []
       },
-      "pixelart": {
-        "type": "string",
+      "pixelart_collections": {
+        "type": "array",
         "title": "Pixel art",
-        "description": "One pixel art per line: id;name;categories;[[codes…]] – categories comma-separated, codes as a 6×22 (Flagship) or 3×15 (Note) JSON array of Vestaboard character codes. A line that is only a link (https://…) imports a TXT file in the same format; local lines win.",
-        "ui:widget": "textarea",
-        "default": ""
+        "description": "One collection per device. One pixel art per line: id;name;categories;[[codes…]] – categories comma-separated, codes as a JSON array of Vestaboard character codes in the device's size (Flagship 6×22, Note 3×15). The same ID may exist in several collections; Preset Manager shows the variant for the board's device. A line that is only a link (https://…) imports a TXT file in the same format; local lines win.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "device": {
+              "type": "string",
+              "title": "Device",
+              "ui:widget": "remote-options",
+              "ui:options": {
+                "options_id": "devices",
+                "cache_seconds": 0,
+                "placeholder": "Select a device"
+              },
+              "default": "vestaboard_flagship"
+            },
+            "name": {
+              "type": "string",
+              "title": "Name",
+              "description": "Optional, defaults to the device name."
+            },
+            "entries": {
+              "type": "string",
+              "title": "Entries",
+              "ui:widget": "textarea"
+            }
+          }
+        },
+        "default": []
       },
       "source_refresh_hours": {
         "type": "integer",

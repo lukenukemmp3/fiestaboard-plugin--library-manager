@@ -31,7 +31,7 @@ Keys match case-insensitively and ignore surplus spaces. A key may appear only o
 
 ## Pixel art
 
-One pixel art per line in the **Pixel art** field:
+Pixel art is kept in **collections**, one per device. Each collection has a **device** (picked from the devices of your installed output plugins; currently Vestaboard Flagship and Vestaboard Note), an optional **name** (defaults to the device name) and its **entries**, one pixel art per line:
 
 ```
 id;name;categories;[[codes…]]
@@ -39,13 +39,15 @@ id;name;categories;[[codes…]]
 
 - **id**: lowercase letters, digits, `-` and `_`
 - **categories**: comma-separated, e.g. `heart,love`
-- **codes**: Vestaboard character codes as a JSON array – 6 × 22 for the Flagship, 3 × 15 for the Note. The size decides the device.
+- **codes**: Vestaboard character codes as a JSON array in the size of the collection's device – 6 × 22 for the Flagship, 3 × 15 for the Note.
 
 ```
 ballons;Ballons;misc;[[0,0,0,0,63,63,63,63,0,…],[…],[…],[…],[…],[…]]
 ```
 
 The board's current content is available as `characters` from `GET /v1/boards/<board>`. Preset Manager shows pixel art via `{"art": "<id>"}` or `{"art": "random", "category": "…"}`.
+
+The same ID may exist in several collections, e.g. `heart` for the Flagship and for the Note. Preset Manager then shows the variant that fits the board. An ID may appear only once per collection.
 
 ## Linked files
 
@@ -85,7 +87,7 @@ Whenever the settings are saved or a linked file changes, the plugin writes:
 - `<data>/library_manager/lists.json` – `{"version": 1, "updated": "…", "lists": [{"id", "name", "entries": ["…"]}]}`
 - `<data>/library_manager/mappings.json` – `{"version": 1, "updated": "…", "mappings": [{"id", "name", "local", "entries": [["key", "value"]]}]}`
 
-- `<data>/library_manager/pixelart.json` – `{"version": 1, "updated": "…", "pixelart": [{"id", "name", "categories": ["…"], "device", "codes": [[…]]}]}`
+- `<data>/library_manager/pixelart.json` – `{"version": 1, "updated": "…", "pixelart": [{"id", "name", "categories": ["…"], "device", "collection", "codes": [[…]]}]}`
 
 Entries are already merged in order of precedence.
 
