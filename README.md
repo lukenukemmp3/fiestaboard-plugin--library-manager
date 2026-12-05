@@ -2,7 +2,7 @@
 
 [Deutsch](README.de.md)
 
-A library for [FiestaBoard](https://fiestaboard.app): shared **lists** (quotes, facts, sayings …) and **mappings** (long name → short name) for pages, scripts and other plugins such as [Preset Manager](https://github.com/lukenukemmp3/fiestaboard-plugin--preset-manager). Lists and mappings can import remote TXT files that are kept up to date automatically.
+A library for [FiestaBoard](https://fiestaboard.app): shared **lists** (quotes, facts, sayings …), **mappings** (long name → short name) and **pixel art** for pages, scripts and other plugins such as [Preset Manager](https://github.com/lukenukemmp3/fiestaboard-plugin--preset-manager). All of them can import remote TXT files that are kept up to date automatically – for example from [fiestaboard-library](https://github.com/lukenukemmp3/fiestaboard-library).
 
 ## Install
 
@@ -16,7 +16,7 @@ Leave the branch empty for the stable version, or use `beta` for the latest chan
 
 ## Lists
 
-Each list has an **ID** (lowercase letters, digits, `-` and `_`), a **name** and its **entries**: one entry per line, `\n` inside an entry forces a paragraph break. Entries may contain placeholders `{1}`, `{2}` … which other plugins fill in. The IDs `random`, `random_list`, `count` and `sources` are reserved.
+Each list has an **ID** (lowercase letters, digits, `-` and `_`), a **name** and its **entries**: one entry per line, `\n` inside an entry forces a paragraph break. Entries may contain placeholders `{1}`, `{2}` … which other plugins fill in. The IDs `random`, `random_list`, `count`, `pixelart_count` and `sources` are reserved.
 
 ## Mappings
 
@@ -29,9 +29,27 @@ FC Schalke 04 = Schalke 04
 
 Keys match case-insensitively and ignore surplus spaces. A key may appear only once per mapping.
 
+## Pixel art
+
+One pixel art per line in the **Pixel art** field:
+
+```
+id;name;categories;[[codes…]]
+```
+
+- **id**: lowercase letters, digits, `-` and `_`
+- **categories**: comma-separated, e.g. `heart,love`
+- **codes**: Vestaboard character codes as a JSON array – 6 × 22 for the Flagship, 3 × 15 for the Note. The size decides the device.
+
+```
+ballons;Ballons;misc;[[0,0,0,0,63,63,63,63,0,…],[…],[…],[…],[…],[…]]
+```
+
+The board's current content is available as `characters` from `GET /v1/boards/<board>`. Preset Manager shows pixel art via `{"art": "<id>"}` or `{"art": "random", "category": "…"}`.
+
 ## Linked files
 
-A line that contains only a link imports a TXT file in the same format – one entry per line for lists, `key = value` for mappings. Local lines and links can be combined, and a block can hold several links:
+A line that contains only a link imports a TXT file in the same format – one entry per line for lists, `key = value` for mappings, `id;name;categories;[[codes…]]` for pixel art. Local lines and links can be combined, and a block can hold several links:
 
 ```
 https://raw.githubusercontent.com/<user>/<repo>/main/bundesliga.txt
@@ -40,7 +58,7 @@ FC St. Pauli = St. Pauli
 
 - Linked files are loaded right after saving and then every *n* hours (setting **Refresh linked files every … hours**, default 24).
 - If a file cannot be loaded, the last good copy is kept and the download is retried hourly.
-- Mappings: local lines win over linked files; between linked files, the first link wins.
+- Mappings and pixel art: local lines win over linked files (same key or ID); between linked files, the first link wins. Invalid lines in linked files are skipped and counted.
 - Lists: local and linked entries are merged, duplicates are dropped.
 - In linked files, lines starting with `#` are comments.
 - Only `http`/`https`, at most 1 MB per file. Content is read as text, nothing is executed.
@@ -55,6 +73,7 @@ The state of every linked file (entries, last update, error) is reported under `
 | `{{library_manager.random}}` | Random entry from all lists |
 | `{{library_manager.random_list}}` | ID of the list that entry came from |
 | `{{library_manager.count}}` | Number of entries across all lists |
+| `{{library_manager.pixelart_count}}` | Number of pixel arts |
 | `{{library_manager.<id>}}` | Random entry from list `<id>` |
 
 With **New random entry on every request** turned off, the random entries stay the same for the refresh interval. Scripts get the same values from `GET /v1/plugins/library_manager/data`.
@@ -66,7 +85,9 @@ Whenever the settings are saved or a linked file changes, the plugin writes:
 - `<data>/library_manager/lists.json` – `{"version": 1, "updated": "…", "lists": [{"id", "name", "entries": ["…"]}]}`
 - `<data>/library_manager/mappings.json` – `{"version": 1, "updated": "…", "mappings": [{"id", "name", "local", "entries": [["key", "value"]]}]}`
 
-Mapping entries are already merged in order of precedence.
+- `<data>/library_manager/pixelart.json` – `{"version": 1, "updated": "…", "pixelart": [{"id", "name", "categories": ["…"], "device", "codes": [[…]]}]}`
+
+Entries are already merged in order of precedence.
 
 ## Language
 

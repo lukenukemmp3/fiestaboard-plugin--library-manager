@@ -1,7 +1,8 @@
-"""Library Manager – shared lists and mappings for FiestaBoard.
+"""Library Manager – shared lists, mappings and pixel art for FiestaBoard.
 
 * Lists: one entry per line (``\\n`` inside an entry = paragraph break).
 * Mappings: one ``key = value`` per line (e.g. long name → short name).
+* Pixel art: one ``id;name;categories;[[codes…]]`` per line.
 * A line that is only an ``http(s)://`` link imports a remote TXT file in the
   same format. Remote files are refreshed in the background. ``\\`` in front
   of a link keeps it as plain text.
@@ -34,7 +35,12 @@ logger = logging.getLogger(__name__)
 PLUGIN_ID = "library_manager"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 URL_RE = re.compile(r"^https?://\S+$", re.IGNORECASE)
-RESERVED_IDS = {"random", "random_list", "count", "sources"}
+RESERVED_IDS = {"random", "random_list", "count", "sources", "pixelart_count"}
+# Board size → device key (pixel art)
+ART_DEVICES: dict[tuple[int, int], str] = {
+    (6, 22): "vestaboard_flagship",
+    (3, 15): "vestaboard_note",
+}
 LIB_VERSION = 1
 
 MAX_SOURCE_BYTES = 1024 * 1024
@@ -55,10 +61,17 @@ MESSAGES: dict[str, dict[str, str]] = {
         "map_line": "Mapping '{id}', line {n}: expected 'key = value'",
         "map_empty_key": "Mapping '{id}', line {n}: key is empty",
         "map_duplicate": "Mapping '{id}', line {n}: key '{key}' is used twice",
-        "no_entries": "No lists with entries configured",
+        "no_entries": "Library is empty (no lists, mappings or pixel art)",
         "list": "List",
         "mapping": "Mapping",
         "random_from": "Random entry from '{name}' ({count})",
+        "art_line": "Pixel art, line {n}: expected 'id;name;categories;[[codes…]]'",
+        "art_id": "Pixel art, line {n}: ID '{id}' is invalid (lowercase letters, digits, - and _)",
+        "art_dup": "Pixel art, line {n}: ID '{id}' is used twice",
+        "art_codes": "Pixel art '{id}': {problem}",
+        "art_json": "codes are not a valid JSON array",
+        "art_size": "size {rows}×{cols} is not supported (6×22 or 3×15)",
+        "art_value": "only codes 0–71 are allowed",
     },
     "de": {
         "invalid_item": "{kind} {i}: ungültiger Eintrag",
@@ -68,10 +81,17 @@ MESSAGES: dict[str, dict[str, str]] = {
         "map_line": "Mapping „{id}“, Zeile {n}: erwartet „Schlüssel = Wert“",
         "map_empty_key": "Mapping „{id}“, Zeile {n}: Schlüssel ist leer",
         "map_duplicate": "Mapping „{id}“, Zeile {n}: Schlüssel „{key}“ doppelt",
-        "no_entries": "Keine Listen mit Einträgen konfiguriert",
+        "no_entries": "Bibliothek ist leer (keine Listen, Mappings oder Pixelart)",
         "list": "Liste",
         "mapping": "Mapping",
         "random_from": "Zufälliger Eintrag aus „{name}“ ({count})",
+        "art_line": "Pixelart, Zeile {n}: erwartet „ID;Name;Kategorien;[[Codes…]]“",
+        "art_id": "Pixelart, Zeile {n}: ID „{id}“ ungültig (Kleinbuchstaben, Ziffern, - und _)",
+        "art_dup": "Pixelart, Zeile {n}: ID „{id}“ doppelt",
+        "art_codes": "Pixelart „{id}“: {problem}",
+        "art_json": "Codes sind kein gültiges JSON-Array",
+        "art_size": "Größe {rows}×{cols} wird nicht unterstützt (6×22 oder 3×15)",
+        "art_value": "nur Codes 0–71 erlaubt",
     },
 }
 
@@ -129,6 +149,51 @@ def parse_mapping_line(line: str) -> tuple[str, str] | None:
         return None
     key, value = line.split("=", 1)
     return " ".join(key.split()), value.strip()
+
+
+class ArtError(ValueError):
+    """Invalid pixel art line; msg_id/params for the configured language."""
+
+    def __init__(self, msg_id: str, **params: Any):
+        self.msg_id = msg_id
+        self.params = params
+        super().__init__(msg_id)
+
+
+def parse_art_line(line: str) -> dict[str, Any]:
+    """'id;name;cat1,cat2;[[codes…]]' → art dict. Raises ArtError."""
+    parts = line.split(";", 3)
+    if len(parts) != 4:
+        raise ArtError("art_line")
+    aid, name, cats, raw = (p.strip() for p in parts)
+    if not ID_RE.match(aid):
+        raise ArtError("art_id", id=aid)
+    try:
+        codes = json.loads(raw)
+    except ValueError:
+        raise ArtError("art_codes", id=aid, problem="art_json") from None
+    if not isinstance(codes, list) or not codes or not all(isinstance(r, list) for r in codes):
+        raise ArtError("art_codes", id=aid, problem="art_json")
+    rows, cols = len(codes), len(codes[0])
+    if (rows, cols) not in ART_DEVICES or any(len(r) != cols for r in codes):
+        raise ArtError("art_codes", id=aid, problem="art_size", rows=rows, cols=cols)
+    if not all(isinstance(c, int) and not isinstance(c, bool) and 0 <= c <= 71 for r in codes for c in r):
+        raise ArtError("art_codes", id=aid, problem="art_value")
+    return {
+        "id": aid,
+        "name": name or aid,
+        "categories": [c.strip().lower() for c in cats.split(",") if c.strip()],
+        "device": ART_DEVICES[(rows, cols)],
+        "codes": codes,
+    }
+
+
+def art_error_text(lang: str, exc: ArtError, n: int) -> str:
+    params = dict(exc.params)
+    if "problem" in params:
+        problem = tr(lang, params.pop("problem"), **params)
+        return tr(lang, "art_codes", id=params.get("id", ""), problem=problem)
+    return tr(lang, exc.msg_id, n=n, **params)
 
 
 def remote_lines(text: str) -> list[str]:
@@ -316,7 +381,33 @@ def build_library(config: dict[str, Any], cache: SourceCache) -> dict[str, Any]:
             source_status("mapping", item["id"], url, count, skipped)
         mappings.append({"id": item["id"], "name": item["name"], "local": local_count, "entries": pairs})
 
-    return {"lists": lists, "mappings": mappings, "sources": sources}
+    arts: list[dict[str, Any]] = []
+    seen_arts: set[str] = set()
+    art_lines, art_urls = split_block(config.get("pixelart"))
+    for _n, line in art_lines:
+        try:
+            art = parse_art_line(line)
+        except ArtError:
+            continue
+        if art["id"] not in seen_arts:
+            seen_arts.add(art["id"])
+            arts.append(art)
+    for url in art_urls:
+        count = skipped = 0
+        for line in remote_lines(cache.text(url) or ""):
+            try:
+                art = parse_art_line(line)
+            except ArtError:
+                skipped += 1
+                continue
+            if art["id"] in seen_arts:
+                continue  # local lines and earlier sources win
+            seen_arts.add(art["id"])
+            arts.append(art)
+            count += 1
+        source_status("pixelart", "pixelart", url, count, skipped)
+
+    return {"lists": lists, "mappings": mappings, "pixelart": arts, "sources": sources}
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -329,7 +420,7 @@ class LibraryManagerPlugin(PluginBase):
         super().__init__(manifest)
         self._cache = SourceCache()
         self._lib_lock = threading.Lock()
-        self._library: dict[str, Any] = {"lists": [], "mappings": [], "sources": []}
+        self._library: dict[str, Any] = {"lists": [], "mappings": [], "pixelart": [], "sources": []}
         self._worker: threading.Thread | None = None
         self._stop = threading.Event()
         self._kick = threading.Event()
@@ -381,6 +472,23 @@ class LibraryManagerPlugin(PluginBase):
                 seen.add(iid)
                 if field == "mappings":
                     errors.extend(self._validate_mapping_lines(lang, iid, item.get("entries")))
+        errors.extend(self._validate_art_lines(lang, config.get("pixelart")))
+        return errors
+
+    @staticmethod
+    def _validate_art_lines(lang: str, raw: Any) -> list[str]:
+        errors = []
+        ids: set[str] = set()
+        lines, _urls = split_block(raw)
+        for n, line in lines:
+            try:
+                art = parse_art_line(line)
+            except ArtError as exc:
+                errors.append(art_error_text(lang, exc, n))
+                continue
+            if art["id"] in ids:
+                errors.append(tr(lang, "art_dup", n=n, id=art["id"]))
+            ids.add(art["id"])
         return errors
 
     @staticmethod
@@ -411,10 +519,12 @@ class LibraryManagerPlugin(PluginBase):
         for field in ("lists", "mappings"):
             for item in valid_items(config, field):
                 urls.extend(u for u in item["urls"] if u not in urls)
+        _lines, art_urls = split_block(config.get("pixelart"))
+        urls.extend(u for u in art_urls if u not in urls)
         return urls
 
     def _rebuild(self, config: dict[str, Any] | None = None) -> None:
-        """Merge everything and write lists.json / mappings.json for other plugins."""
+        """Merge everything and write lists.json / mappings.json / pixelart.json for other plugins."""
         library = build_library(config if config is not None else self.config, self._cache)
         with self._lib_lock:
             self._library = library
@@ -424,6 +534,10 @@ class LibraryManagerPlugin(PluginBase):
             write_json(
                 lib_dir() / "mappings.json",
                 {"version": LIB_VERSION, "updated": stamp, "mappings": library["mappings"]},
+            )
+            write_json(
+                lib_dir() / "pixelart.json",
+                {"version": LIB_VERSION, "updated": stamp, "pixelart": library["pixelart"]},
             )
         except OSError as exc:
             logger.error("%s: could not write library files: %s", PLUGIN_ID, exc)
@@ -494,15 +608,19 @@ class LibraryManagerPlugin(PluginBase):
         lists = self._lists()
         with self._lib_lock:
             sources = list(self._library["sources"])
+            art_count = len(self._library["pixelart"])
         pool = [(lst["id"], e) for lst in lists for e in lst["entries"]]
-        if not pool:
+        with self._lib_lock:
+            has_other = bool(self._library["mappings"] or self._library["pixelart"] or sources)
+        if not pool and not has_other:
             return PluginResult(available=False, error=tr(lang_of(self.config), "no_entries"))
 
-        source, entry = random.choice(pool)
+        source, entry = random.choice(pool) if pool else ("", "")
         data: dict[str, Any] = {
             "random": flat(entry),
             "random_list": source,
             "count": len(pool),
+            "pixelart_count": art_count,
             "sources": sources,
         }
         for lst in lists:

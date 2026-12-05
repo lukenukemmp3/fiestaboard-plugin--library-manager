@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Eine Bibliothek für [FiestaBoard](https://fiestaboard.app): gemeinsame **Listen** (Zitate, Fakten, Sprüche …) und **Mappings** (Langname → Kurzname) für Seiten, Skripte und andere Plugins wie den [Preset Manager](https://github.com/lukenukemmp3/fiestaboard-plugin--preset-manager). Listen und Mappings können externe TXT-Dateien einbinden, die automatisch aktuell gehalten werden.
+Eine Bibliothek für [FiestaBoard](https://fiestaboard.app): gemeinsame **Listen** (Zitate, Fakten, Sprüche …), **Mappings** (Langname → Kurzname) und **Pixelart** für Seiten, Skripte und andere Plugins wie den [Preset Manager](https://github.com/lukenukemmp3/fiestaboard-plugin--preset-manager). Alles davon kann externe TXT-Dateien einbinden, die automatisch aktuell gehalten werden – zum Beispiel aus [fiestaboard-library](https://github.com/lukenukemmp3/fiestaboard-library).
 
 ## Installation
 
@@ -16,7 +16,7 @@ Branch leer lassen für die stabile Version oder `beta` für den neuesten Stand.
 
 ## Listen
 
-Jede Liste hat eine **ID** (Kleinbuchstaben, Ziffern, `-` und `_`), einen **Namen** und **Einträge**: ein Eintrag pro Zeile, `\n` im Eintrag erzwingt einen Absatz. Einträge können Platzhalter `{1}`, `{2}` … enthalten, die andere Plugins füllen. Die IDs `random`, `random_list`, `count` und `sources` sind reserviert.
+Jede Liste hat eine **ID** (Kleinbuchstaben, Ziffern, `-` und `_`), einen **Namen** und **Einträge**: ein Eintrag pro Zeile, `\n` im Eintrag erzwingt einen Absatz. Einträge können Platzhalter `{1}`, `{2}` … enthalten, die andere Plugins füllen. Die IDs `random`, `random_list`, `count`, `pixelart_count` und `sources` sind reserviert.
 
 ## Mappings
 
@@ -29,9 +29,27 @@ FC Schalke 04 = Schalke 04
 
 Groß-/Kleinschreibung und überflüssige Leerzeichen im Schlüssel spielen keine Rolle. Jeder Schlüssel darf pro Mapping nur einmal vorkommen.
 
+## Pixelart
+
+Eine Pixelart pro Zeile im Feld **Pixel art**:
+
+```
+ID;Name;Kategorien;[[Codes…]]
+```
+
+- **ID**: Kleinbuchstaben, Ziffern, `-` und `_`
+- **Kategorien**: kommagetrennt, z. B. `heart,love`
+- **Codes**: Vestaboard-Character-Codes als JSON-Array – 6 × 22 für das Flagship, 3 × 15 für das Note. Die Größe bestimmt das Gerät.
+
+```
+ballons;Ballons;misc;[[0,0,0,0,63,63,63,63,0,…],[…],[…],[…],[…],[…]]
+```
+
+Den aktuellen Inhalt des Boards liefert `GET /v1/boards/<board>` unter `characters`. Der Preset Manager zeigt Pixelart per `{"art": "<id>"}` oder `{"art": "random", "category": "…"}` an.
+
 ## Verlinkte Dateien
 
-Eine Zeile, die nur aus einem Link besteht, bindet eine TXT-Datei im selben Format ein – ein Eintrag pro Zeile bei Listen, `Schlüssel = Wert` bei Mappings. Lokale Zeilen und Links lassen sich kombinieren, ein Block kann mehrere Links enthalten:
+Eine Zeile, die nur aus einem Link besteht, bindet eine TXT-Datei im selben Format ein – ein Eintrag pro Zeile bei Listen, `Schlüssel = Wert` bei Mappings, `ID;Name;Kategorien;[[Codes…]]` bei Pixelart. Lokale Zeilen und Links lassen sich kombinieren, ein Block kann mehrere Links enthalten:
 
 ```
 https://raw.githubusercontent.com/<user>/<repo>/main/bundesliga.txt
@@ -40,7 +58,7 @@ FC St. Pauli = St. Pauli
 
 - Verlinkte Dateien werden direkt nach dem Speichern geladen und danach alle *n* Stunden (Einstellung **Refresh linked files every … hours**, Standard 24).
 - Ist eine Datei nicht erreichbar, bleibt der letzte Stand erhalten; neuer Versuch stündlich.
-- Mappings: Lokale Zeilen gehen vor; bei mehreren Links gilt der erste.
+- Mappings und Pixelart: Lokale Zeilen gehen vor (gleicher Schlüssel bzw. gleiche ID); bei mehreren Links gilt der erste. Ungültige Zeilen in verlinkten Dateien werden übersprungen und gezählt.
 - Listen: Lokale und verlinkte Einträge werden zusammengeführt, doppelte fallen weg.
 - In verlinkten Dateien sind Zeilen mit `#` am Anfang Kommentare.
 - Nur `http`/`https`, höchstens 1 MB pro Datei. Der Inhalt wird als Text gelesen, nichts wird ausgeführt.
@@ -55,6 +73,7 @@ Den Stand jeder verlinkten Datei (Einträge, letzte Aktualisierung, Fehler) zeig
 | `{{library_manager.random}}` | Zufälliger Eintrag aus allen Listen |
 | `{{library_manager.random_list}}` | ID der Liste dieses Eintrags |
 | `{{library_manager.count}}` | Anzahl aller Listeneinträge |
+| `{{library_manager.pixelart_count}}` | Anzahl der Pixelarts |
 | `{{library_manager.<id>}}` | Zufälliger Eintrag aus Liste `<id>` |
 
 Ist **New random entry on every request** aus, bleiben die Zufallseinträge für das Aktualisierungsintervall gleich. Skripte bekommen dieselben Werte über `GET /v1/plugins/library_manager/data`.
@@ -66,7 +85,9 @@ Beim Speichern und wenn sich eine verlinkte Datei ändert, schreibt das Plugin:
 - `<data>/library_manager/lists.json` – `{"version": 1, "updated": "…", "lists": [{"id", "name", "entries": ["…"]}]}`
 - `<data>/library_manager/mappings.json` – `{"version": 1, "updated": "…", "mappings": [{"id", "name", "local", "entries": [["Schlüssel", "Wert"]]}]}`
 
-Mapping-Einträge sind dort bereits nach Vorrang zusammengeführt.
+- `<data>/library_manager/pixelart.json` – `{"version": 1, "updated": "…", "pixelart": [{"id", "name", "categories": ["…"], "device", "codes": [[…]]}]}`
+
+Die Einträge sind dort bereits nach Vorrang zusammengeführt.
 
 ## Sprache
 
