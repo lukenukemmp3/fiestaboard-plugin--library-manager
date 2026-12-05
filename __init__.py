@@ -1,8 +1,8 @@
-"""Library Manager – shared lists, mappings and pixel art for FiestaBoard.
+"""Library Manager – shared lists, mappings and Pixelart for FiestaBoard.
 
 * Lists: one entry per line (``\\n`` inside an entry = paragraph break).
 * Mappings: one ``key = value`` per line (e.g. long name → short name).
-* Pixel art: collections, one per device, each with one
+* Pixelart: collections, one per device, each with one
   ``id;name;categories;[[codes…]]`` per line. The same ID may exist once per
   device; Preset Manager picks the variant for the board it renders on.
 * A line that is only an ``http(s)://`` link imports a remote TXT file in the
@@ -39,7 +39,7 @@ PLUGIN_ID = "library_manager"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 URL_RE = re.compile(r"^https?://\S+$", re.IGNORECASE)
 RESERVED_IDS = {"random", "random_list", "count", "sources", "pixelart_count"}
-# Devices pixel art collections support so far: device model id → (rows, cols).
+# Devices Pixelart collections support so far: device model id → (rows, cols).
 # Fallback labels are used when FiestaBoard's device models cannot be read.
 ART_DEVICES: dict[str, tuple[int, int]] = {
     "vestaboard_flagship": (6, 22),
@@ -70,20 +70,20 @@ MESSAGES: dict[str, dict[str, str]] = {
         "map_line": "Mapping '{id}', line {n}: expected 'key = value'",
         "map_empty_key": "Mapping '{id}', line {n}: key is empty",
         "map_duplicate": "Mapping '{id}', line {n}: key '{key}' is used twice",
-        "no_entries": "Library is empty (no lists, mappings or pixel art)",
+        "no_entries": "Library is empty (no lists, mappings or Pixelart)",
         "list": "List",
         "mapping": "Mapping",
-        "collection": "Pixel art collection",
+        "collection": "Pixelart collection",
         "random_from": "Random entry from '{name}' ({count})",
-        "art_line": "Pixel art '{coll}', line {n}: expected 'id;name;categories;[[codes…]]'",
-        "art_id": "Pixel art '{coll}', line {n}: ID '{id}' is invalid (lowercase letters, digits, - and _)",
-        "art_dup": "Pixel art '{coll}', line {n}: ID '{id}' is used twice",
-        "art_codes": "Pixel art '{coll}', ID '{id}': {problem}",
+        "art_line": "Pixelart '{coll}', line {n}: expected 'id;name;categories;[[codes…]]'",
+        "art_id": "Pixelart '{coll}', line {n}: ID '{id}' is invalid (lowercase letters, digits, - and _)",
+        "art_dup": "Pixelart '{coll}', line {n}: ID '{id}' is used twice",
+        "art_codes": "Pixelart '{coll}', ID '{id}': {problem}",
         "art_json": "codes are not a valid JSON array",
         "art_size": "size {rows}×{cols} does not fit the device ({erows}×{ecols})",
         "art_value": "only codes 0–71 are allowed",
-        "art_device": "Pixel art collection {i}: device '{device}' is not supported (yet)",
-        "art_device_dup": "Pixel art collection {i}: there is already a collection for {device}",
+        "art_device": "Pixelart collection {i}: device '{device}' is not supported (yet)",
+        "art_device_dup": "Pixelart collection {i}: there is already a collection for {device}",
     },
     "de": {
         "invalid_item": "{kind} {i}: ungültiger Eintrag",
@@ -167,7 +167,7 @@ def parse_mapping_line(line: str) -> tuple[str, str] | None:
 
 
 class ArtError(ValueError):
-    """Invalid pixel art line; msg_id/params for the configured language."""
+    """Invalid Pixelart line; msg_id/params for the configured language."""
 
     def __init__(self, msg_id: str, **params: Any):
         self.msg_id = msg_id
@@ -244,7 +244,7 @@ def installed_devices() -> list[str]:
 
 
 def art_collections(config: dict[str, Any]) -> list[dict[str, Any]]:
-    """Valid pixel art collections (supported device, first collection per device)."""
+    """Valid Pixelart collections (supported device, first collection per device)."""
     result = []
     seen: set[str] = set()
     for item in config.get("pixelart_collections") or []:

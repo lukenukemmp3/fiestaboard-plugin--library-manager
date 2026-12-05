@@ -2,7 +2,7 @@
   "id": "library_manager",
   "name": "Library Manager",
   "version": "0.5.0",
-  "description": "Shared lists (quotes, facts, sayings …), mappings (long name → short name) and pixel art for pages, scripts and other plugins. All of them can import remote TXT files.",
+  "description": "Shared lists (quotes, facts, sayings …), mappings (long name → short name) and Pixelart for pages, scripts and other plugins. All of them can import remote TXT files.",
   "author": "lukenukem.mp3",
   "icon": "library",
   "category": "utility",
@@ -63,8 +63,8 @@
       },
       "pixelart_collections": {
         "type": "array",
-        "title": "Pixel art",
-        "description": "One collection per device. One pixel art per line: id;name;categories;[[codes…]] – categories comma-separated, codes as a JSON array of Vestaboard character codes in the device's size (Flagship 6×22, Note 3×15). The same ID may exist in several collections; Preset Manager shows the variant for the board's device. A line that is only a link (https://…) imports a TXT file in the same format; local lines win.",
+        "title": "Pixelart",
+        "description": "One collection per device. One Pixelart per line: id;name;categories;[[codes…]] – categories comma-separated, codes as a JSON array of Vestaboard character codes in the device's size (Flagship 6×22, Note 3×15). The same ID may exist in several collections; Preset Manager shows the variant for the board's device. A line that is only a link (https://…) imports a TXT file in the same format; local lines win.",
         "items": {
           "type": "object",
           "properties": {
@@ -148,7 +148,7 @@
         "example": 512
       },
       "pixelart_count": {
-        "description": "Number of pixel arts",
+        "description": "Number of Pixelarts",
         "type": "number",
         "example": 69
       }
