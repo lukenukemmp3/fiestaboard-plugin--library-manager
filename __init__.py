@@ -38,7 +38,7 @@ logger = logging.getLogger(__name__)
 PLUGIN_ID = "library_manager"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 URL_RE = re.compile(r"^https?://\S+$", re.IGNORECASE)
-RESERVED_IDS = {"random", "random_list", "count", "sources", "pixelart_count"}
+RESERVED_IDS = {"random", "random_list", "count", "sources", "pixelart_count", "catalog"}
 # Devices Pixelart collections support so far: device model id → (rows, cols).
 # Fallback labels are used when FiestaBoard's device models cannot be read.
 ART_DEVICES: dict[str, tuple[int, int]] = {
@@ -714,4 +714,29 @@ class LibraryManagerPlugin(PluginBase):
         }
         for lst in lists:
             data[lst["id"]] = flat(random.choice(lst["entries"])) if lst["entries"] else ""
+        data["catalog"] = self._catalog(lists)
         return PluginResult(available=True, data=data)
+
+    def _catalog(self, lists: list[dict[str, Any]]) -> dict[str, Any]:
+        """Everything the library holds, for clients outside FiestaBoard (e.g. the Homey app).
+
+        Lists with their entries, mappings with their key/value pairs (keys match via
+        ``norm_key``) and the Pixelart index without codes.
+        """
+        with self._lib_lock:
+            mappings = list(self._library["mappings"])
+            arts = list(self._library["pixelart"])
+        return {
+            "lists": [{"id": x["id"], "name": x["name"], "entries": list(x["entries"])} for x in lists],
+            "mappings": [{"id": m["id"], "name": m["name"], "entries": [list(p) for p in m["entries"]]} for m in mappings],
+            "pixelart": [
+                {
+                    "id": a["id"],
+                    "name": a.get("name") or a["id"],
+                    "categories": list(a.get("categories") or []),
+                    "device": a.get("device"),
+                    "collection": a.get("collection"),
+                }
+                for a in arts
+            ],
+        }

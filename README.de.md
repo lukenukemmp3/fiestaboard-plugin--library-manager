@@ -16,7 +16,7 @@ Branch leer lassen für die stabile Version oder `beta` für den neuesten Stand.
 
 ## Listen
 
-Jede Liste hat eine **ID** (Kleinbuchstaben, Ziffern, `-` und `_`), einen **Namen** und **Einträge**: ein Eintrag pro Zeile, `\n` im Eintrag erzwingt einen Absatz. Einträge können Platzhalter `{1}`, `{2}` … enthalten, die andere Plugins füllen. Die IDs `random`, `random_list`, `count`, `pixelart_count` und `sources` sind reserviert.
+Jede Liste hat eine **ID** (Kleinbuchstaben, Ziffern, `-` und `_`), einen **Namen** und **Einträge**: ein Eintrag pro Zeile, `\n` im Eintrag erzwingt einen Absatz. Einträge können Platzhalter `{1}`, `{2}` … enthalten, die andere Plugins füllen. Die IDs `random`, `random_list`, `count`, `pixelart_count`, `sources` und `catalog` sind reserviert.
 
 ## Mappings
 
@@ -79,6 +79,8 @@ Den Stand jeder verlinkten Datei (Einträge, letzte Aktualisierung, Fehler) zeig
 | `{{library_manager.<id>}}` | Zufälliger Eintrag aus Liste `<id>` |
 
 Ist **New random entry on every request** aus, bleiben die Zufallseinträge für das Aktualisierungsintervall gleich. Skripte bekommen dieselben Werte über `GET /v1/plugins/library_manager/data`.
+
+Die Antwort enthält außerdem `catalog` – den gesamten Bibliotheksinhalt für Apps außerhalb von FiestaBoard (z. B. die Homey-App): `{"lists": [{"id", "name", "entries"}], "mappings": [{"id", "name", "entries": [["Schlüssel", "Wert"]]}], "pixelart": [{"id", "name", "categories", "device", "collection"}]}` (Pixelart ohne Codes; Mapping-Schlüssel passen unabhängig von Groß-/Kleinschreibung und überzähligen Leerzeichen).
 
 ## Andere Plugins
 

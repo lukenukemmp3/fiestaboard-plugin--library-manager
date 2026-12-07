@@ -16,7 +16,7 @@ Leave the branch empty for the stable version, or use `beta` for the latest chan
 
 ## Lists
 
-Each list has an **ID** (lowercase letters, digits, `-` and `_`), a **name** and its **entries**: one entry per line, `\n` inside an entry forces a paragraph break. Entries may contain placeholders `{1}`, `{2}` … which other plugins fill in. The IDs `random`, `random_list`, `count`, `pixelart_count` and `sources` are reserved.
+Each list has an **ID** (lowercase letters, digits, `-` and `_`), a **name** and its **entries**: one entry per line, `\n` inside an entry forces a paragraph break. Entries may contain placeholders `{1}`, `{2}` … which other plugins fill in. The IDs `random`, `random_list`, `count`, `pixelart_count`, `sources` and `catalog` are reserved.
 
 ## Mappings
 
@@ -79,6 +79,8 @@ The state of every linked file (entries, last update, error) is reported under `
 | `{{library_manager.<id>}}` | Random entry from list `<id>` |
 
 With **New random entry on every request** turned off, the random entries stay the same for the refresh interval. Scripts get the same values from `GET /v1/plugins/library_manager/data`.
+
+That answer also has `catalog` – everything the library holds, for apps outside FiestaBoard (e.g. the Homey app): `{"lists": [{"id", "name", "entries"}], "mappings": [{"id", "name", "entries": [["key", "value"]]}], "pixelart": [{"id", "name", "categories", "device", "collection"}]}` (Pixelart without codes; mapping keys match ignoring case and surplus spaces).
 
 ## Other plugins
 

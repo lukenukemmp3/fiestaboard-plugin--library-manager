@@ -1,7 +1,7 @@
 {
   "id": "library_manager",
   "name": "Library Manager",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Shared lists (quotes, facts, sayings …), mappings (long name → short name) and Pixelart for pages, scripts and other plugins. All of them can import remote TXT files.",
   "author": "lukenukem.mp3",
   "icon": "library",
