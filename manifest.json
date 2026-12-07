@@ -1,7 +1,7 @@
 {
   "id": "library_manager",
   "name": "Library Manager",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Shared lists (quotes, facts, sayings …), mappings (long name → short name) and Pixelart for pages, scripts and other plugins. All of them can import remote TXT files.",
   "author": "lukenukem.mp3",
   "icon": "library",
@@ -13,7 +13,7 @@
     "properties": {
       "lists": {
         "type": "array",
-        "title": "Lists",
+        "title": "List",
         "description": "One entry per line. \\n inside an entry forces a paragraph break. A line that is only a link (https://…) imports a TXT file with one entry per line.",
         "items": {
           "type": "object",
@@ -38,7 +38,7 @@
       },
       "mappings": {
         "type": "array",
-        "title": "Mappings",
+        "title": "Mapping",
         "description": "One 'key = value' per line, e.g. 'Borussia Dortmund = BVB'. Keys match case-insensitively. A line that is only a link (https://…) imports a TXT file in the same format; local lines win over imported ones.",
         "items": {
           "type": "object",
@@ -63,7 +63,7 @@
       },
       "pixelart_collections": {
         "type": "array",
-        "title": "Pixelart",
+        "title": "Pixelart collection",
         "description": "One collection per device. One Pixelart per line: id;name;categories;[[codes…]] – categories comma-separated, codes as a JSON array of Vestaboard character codes in the device's size (Flagship 6×22, Note 3×15). The same ID may exist in several collections; Preset Manager shows the variant for the board's device. A line that is only a link (https://…) imports a TXT file in the same format; local lines win.",
         "items": {
           "type": "object",
